@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prini — Reader. Poet. Athlete. Thinker.</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --ink: #1a1714;
+    --paper: #f5f0e8;
+    --paper2: #ece6d8;
+    --rust: #b84c2b;
+    --sage: #4a6741;
+    --slate: #3d4f5c;
+    --gold: #c8963a;
+    --muted: #7a7068;
+    --light-rust: #f2e0d8;
+    --light-sage: #dde8d9;
+    --light-slate: #d8dfe4;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* GRAIN OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    padding: 1.2rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 50;
+    background: rgba(245, 240, 232, 0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(26,23,20,0.08);
+  }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-style: italic;
+    color: var(--rust);
+    letter-spacing: -0.02em;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    text-decoration: none;
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--rust); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+  }
+
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 8rem 4rem 4rem 5rem;
+    position: relative;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 30px;
+    height: 1px;
+    background: var(--rust);
+  }
+
+  .hero-name {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(4rem, 7vw, 7rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    margin-bottom: 0.3rem;
+  }
+
+  .hero-name em {
+    font-style: italic;
+    color: var(--rust);
+  }
+
+  .hero-tagline {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 1.8vw, 1.5rem);
+    color: var(--muted);
+    margin-top: 1.5rem;
+    line-height: 1.5;
+    max-width: 420px;
+  }
+
+  .hero-cta {
+    margin-top: 3rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    display: inline-block;
+    padding: 0.8rem 2rem;
+    background: var(--rust);
+    color: #fff;
+    text-decoration: none;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-radius: 2px;
+    transition: background 0.2s, transform 0.15s;
+  }
+
+  .btn-primary:hover { background: #9a3d21; transform: translateY(-1px); }
+
+  .btn-secondary {
+    display: inline-block;
+    padding: 0.8rem 2rem;
+    border: 1px solid var(--ink);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-radius: 2px;
+    transition: background 0.2s, transform 0.15s;
+  }
+
+  .btn-secondary:hover { background: var(--ink); color: var(--paper); transform: translateY(-1px); }
+
+  .hero-right {
+    background: var(--paper2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-illustration {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+  }
+
+  .floating-tags {
+    position: absolute;
+    bottom: 3rem;
+    left: 4rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    max-width: 420px;
+  }
+
+  .tag {
+    padding: 0.3rem 0.9rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-radius: 100px;
+  }
+
+  .tag-rust { background: var(--light-rust); color: var(--rust); border: 1px solid rgba(184,76,43,0.2); }
+  .tag-sage { background: var(--light-sage); color: var(--sage); border: 1px solid rgba(74,103,65,0.2); }
+  .tag-slate { background: var(--light-slate); color: var(--slate); border: 1px solid rgba(61,79,92,0.2); }
+  .tag-gold { background: #f5edd8; color: #8a6520; border: 1px solid rgba(200,150,58,0.2); }
+
+  /* SECTION COMMON */
+  section { padding: 7rem 5rem; }
+
+  .section-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 3rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(26,23,20,0.12);
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 4vw, 3.8rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+  }
+
+  /* ABOUT */
+  .about {
+    background: var(--ink);
+    color: var(--paper);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+
+  .about .section-label { color: rgba(245,240,232,0.45); }
+  .about .section-label::after { background: rgba(245,240,232,0.12); }
+
+  .about-text p {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: rgba(245,240,232,0.75);
+    margin-bottom: 1.2rem;
+  }
+
+  .about-text p strong {
+    color: var(--paper);
+    font-weight: 400;
+  }
+
+  .about-visual {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .about-card {
+    padding: 1.8rem;
+    border: 1px solid rgba(245,240,232,0.1);
+    border-radius: 4px;
+    background: rgba(245,240,232,0.04);
+    transition: background 0.2s;
+  }
+
+  .about-card:hover { background: rgba(245,240,232,0.07); }
+
+  .about-card-icon {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .about-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+    color: var(--paper);
+  }
+
+  .about-card p {
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: rgba(245,240,232,0.5);
+    margin-bottom: 0 !important;
+  }
+
+  .about-card-wide {
+    grid-column: 1 / -1;
+  }
+
+  /* INTERESTS */
+  .interests { background: var(--paper2); }
+
+  .interests-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin-top: 1rem;
+  }
+
+  .interest-item {
+    padding: 2.5rem 2rem;
+    border-top: 2px solid var(--ink);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s;
+  }
+
+  .interest-item:hover { transform: translateY(-4px); }
+
+  .interest-item::before {
+    content: attr(data-num);
+    position: absolute;
+    top: -0.5rem;
+    right: 1.5rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem;
+    font-weight: 700;
+    opacity: 0.06;
+    line-height: 1;
+  }
+
+  .interest-item h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    letter-spacing: -0.02em;
+  }
+
+  .interest-item p {
+    font-size: 0.88rem;
+    line-height: 1.75;
+    color: var(--muted);
+  }
+
+  .interest-accent {
+    width: 32px;
+    height: 3px;
+    border-radius: 2px;
+    margin-bottom: 1.2rem;
+  }
+
+  /* POEM */
+  .poem-section {
+    background: #e8efe5;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+  }
+
+  .poem-card {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 3.5rem;
+    border-radius: 4px;
+    position: relative;
+  }
+
+  .poem-card::before {
+    content: '"';
+    font-family: 'Playfair Display', serif;
+    font-size: 8rem;
+    color: rgba(245,240,232,0.08);
+    position: absolute;
+    top: -1rem;
+    left: 2rem;
+    line-height: 1;
+  }
+
+  .poem-title {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.4);
+    margin-bottom: 1.5rem;
+  }
+
+  .poem-body {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    line-height: 1.9;
+    color: rgba(245,240,232,0.85);
+  }
+
+  .poem-body p { margin-bottom: 0.3rem; }
+
+  .poem-body .stanza-break { margin-bottom: 1.2rem; }
+
+  .poem-author {
+    margin-top: 1.8rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.35);
+  }
+
+  .poem-text h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+    color: var(--ink);
+  }
+
+  .poem-text p {
+    font-size: 0.92rem;
+    line-height: 1.8;
+    color: var(--muted);
+    margin-bottom: 1.2rem;
+  }
+
+  /* AI SECTION */
+  .ai-section { background: var(--paper); }
+
+  .ai-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 4rem;
+    margin-top: 2rem;
+    align-items: start;
+  }
+
+  .ai-lead {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.3rem, 2.2vw, 2rem);
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    margin-bottom: 1.5rem;
+  }
+
+  .ai-body {
+    font-size: 0.9rem;
+    line-height: 1.85;
+    color: var(--muted);
+  }
+
+  .ai-sidebar {
+    padding: 2rem;
+    border-left: 2px solid var(--rust);
+    background: var(--light-rust);
+    border-radius: 0 4px 4px 0;
+  }
+
+  .ai-sidebar h4 {
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 1rem;
+  }
+
+  .ai-sidebar ul {
+    list-style: none;
+  }
+
+  .ai-sidebar li {
+    font-size: 0.85rem;
+    color: #7a3a22;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(184,76,43,0.12);
+    line-height: 1.5;
+  }
+
+  .ai-sidebar li:last-child { border-bottom: none; }
+
+  /* CONTACT */
+  .contact {
+    background: var(--ink);
+    color: var(--paper);
+    text-align: center;
+    padding: 8rem 5rem;
+  }
+
+  .contact .section-label {
+    justify-content: center;
+    color: rgba(245,240,232,0.35);
+  }
+
+  .contact .section-label::after,
+  .contact .section-label::before {
+    content: '';
+    flex: none;
+    width: 40px;
+    height: 1px;
+    background: rgba(245,240,232,0.12);
+  }
+
+  .contact h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 5vw, 5rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+  }
+
+  .contact h2 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .contact p {
+    font-size: 1rem;
+    color: rgba(245,240,232,0.55);
+    max-width: 420px;
+    margin: 0 auto 3rem;
+    line-height: 1.7;
+  }
+
+  .contact-links {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .contact-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.8rem 2rem;
+    border: 1px solid rgba(245,240,232,0.2);
+    border-radius: 2px;
+    text-decoration: none;
+    color: rgba(245,240,232,0.7);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    transition: all 0.2s;
+  }
+
+  .contact-link:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--ink);
+    border-top: 1px solid rgba(245,240,232,0.06);
+    padding: 2rem 5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: rgba(245,240,232,0.3);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-left > * {
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards;
+  }
+
+  .hero-eyebrow { animation-delay: 0.1s; }
+  .hero-name { animation-delay: 0.25s; }
+  .hero-tagline { animation-delay: 0.4s; }
+  .hero-cta { animation-delay: 0.55s; }
+  .floating-tags { animation-delay: 0.7s; animation: fadeUp 0.7s ease 0.7s forwards; opacity: 0; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { gap: 1.5rem; }
+
+    .hero { grid-template-columns: 1fr; min-height: auto; }
+    .hero-left { padding: 7rem 2rem 3rem; }
+    .hero-right { min-height: 50vw; }
+    .floating-tags { left: 2rem; }
+
+    section { padding: 4rem 2rem; }
+    .about { grid-template-columns: 1fr; gap: 3rem; }
+    .interests-grid { grid-template-columns: 1fr; }
+    .poem-section { grid-template-columns: 1fr; gap: 3rem; }
+    .ai-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .contact { padding: 5rem 2rem; }
+    footer { flex-direction: column; gap: 1rem; text-align: center; padding: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-logo">Prini</span>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#interests">Passions</a></li>
+    <li><a href="#poems">Writing</a></li>
+    <li><a href="#ai">AI Journey</a></li>
+    <li><a href="#contact">Connect</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" style="padding: 0;">
+  <div class="hero-left">
+    <p class="hero-eyebrow">Welcome to my world</p>
+    <h1 class="hero-name">Hi,<br>I'm <em>Prini</em></h1>
+    <p class="hero-tagline">
+      A soul who finds stories between the pages, rhythm in movement, and wonder in the language of machines.
+    </p>
+    <div class="hero-cta">
+      <a href="#about" class="btn-primary">Discover More</a>
+      <a href="#poems" class="btn-secondary">Read My Poems</a>
+    </div>
+    <div class="floating-tags">
+      <span class="tag tag-rust">📚 Avid Reader</span>
+      <span class="tag tag-sage">✍️ Poet</span>
+      <span class="tag tag-slate">🏃 Athlete</span>
+      <span class="tag tag-gold">🤖 AI Explorer</span>
+      <span class="tag tag-rust">🌍 New Perspective</span>
+    </div>
+  </div>
+  <div class="hero-right">
+    <!-- Decorative SVG Illustration -->
+    <svg class="hero-illustration" viewBox="0 0 600 800" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+      <!-- Background shapes -->
+      <rect width="600" height="800" fill="#ece6d8"/>
+      <!-- Big circle -->
+      <circle cx="360" cy="400" r="220" fill="none" stroke="#1a1714" stroke-width="0.5" opacity="0.1"/>
+      <circle cx="360" cy="400" r="160" fill="none" stroke="#1a1714" stroke-width="0.5" opacity="0.08"/>
+      <!-- Book silhouette -->
+      <rect x="240" y="280" width="130" height="170" rx="3" fill="#b84c2b" opacity="0.85"/>
+      <rect x="240" y="280" width="8" height="170" rx="0" fill="#9a3d21" opacity="0.9"/>
+      <line x1="256" y1="320" x2="356" y2="320" stroke="rgba(245,240,232,0.4)" stroke-width="1"/>
+      <line x1="256" y1="335" x2="356" y2="335" stroke="rgba(245,240,232,0.3)" stroke-width="0.7"/>
+      <line x1="256" y1="350" x2="340" y2="350" stroke="rgba(245,240,232,0.3)" stroke-width="0.7"/>
+      <line x1="256" y1="365" x2="350" y2="365" stroke="rgba(245,240,232,0.3)" stroke-width="0.7"/>
+      <line x1="256" y1="380" x2="336" y2="380" stroke="rgba(245,240,232,0.3)" stroke-width="0.7"/>
+      <!-- Second book -->
+      <rect x="385" y="310" width="100" height="145" rx="3" fill="#3d4f5c" opacity="0.8" transform="rotate(-8, 435, 382)"/>
+      <!-- Pen/quill -->
+      <line x1="200" y1="480" x2="310" y2="340" stroke="#4a6741" stroke-width="2.5" stroke-linecap="round"/>
+      <polygon points="200,480 192,498 208,490" fill="#4a6741" opacity="0.8"/>
+      <line x1="308" y1="342" x2="316" y2="332" stroke="#4a6741" stroke-width="1.5" stroke-linecap="round"/>
+      <!-- Stars / sparkles -->
+      <g opacity="0.5">
+        <circle cx="180" cy="200" r="2.5" fill="#c8963a"/>
+        <circle cx="430" cy="180" r="1.8" fill="#c8963a"/>
+        <circle cx="480" cy="320" r="2" fill="#c8963a"/>
+        <circle cx="160" cy="350" r="1.5" fill="#c8963a"/>
+        <circle cx="420" cy="520" r="2.2" fill="#c8963a"/>
+        <circle cx="190" cy="580" r="1.8" fill="#b84c2b"/>
+        <circle cx="500" cy="450" r="1.5" fill="#4a6741"/>
+      </g>
+      <!-- Circuit/AI nodes -->
+      <g opacity="0.2">
+        <circle cx="110" cy="600" r="6" stroke="#1a1714" stroke-width="1" fill="none"/>
+        <circle cx="150" cy="630" r="4" stroke="#1a1714" stroke-width="1" fill="none"/>
+        <circle cx="130" cy="670" r="5" stroke="#1a1714" stroke-width="1" fill="none"/>
+        <line x1="116" y1="604" x2="146" y2="628" stroke="#1a1714" stroke-width="0.8"/>
+        <line x1="150" y1="634" x2="133" y2="665" stroke="#1a1714" stroke-width="0.8"/>
+        <circle cx="90" cy="660" r="3" stroke="#1a1714" stroke-width="1" fill="none"/>
+        <line x1="116" y1="603" x2="92" y2="657" stroke="#1a1714" stroke-width="0.8"/>
+      </g>
+      <!-- Large decorative "P" -->
+      <text x="80" y="780" font-family="Georgia, serif" font-style="italic" font-size="300" fill="rgba(26,23,20,0.04)" font-weight="bold">P</text>
+    </svg>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-text">
+    <p class="section-label">Who am I</p>
+    <h2 class="section-title">A life lived <em style="font-style: italic; color: #c8963a;">curiously</em></h2>
+    <p>I'm <strong>Prini</strong> — a reader who gets lost in worlds built from words, a poet who finds meaning in the space between breaths, and an athlete who believes the body is just another form of expression.</p>
+    <p>Right now, I'm on a fascinating journey into <strong>artificial intelligence</strong> — not as a technologist but as a curious human, learning to see the world through a new, unexpected lens. Every concept I encounter reshapes how I understand creativity, thought, and what it means to be alive.</p>
+    <p>The books I read, the poems I write, the sports I play, and the algorithms I study — they're all threads in the same tapestry.</p>
+  </div>
+  <div class="about-visual">
+    <div class="about-card">
+      <div class="about-card-icon">📖</div>
+      <h3>Voracious Reader</h3>
+      <p>Fiction, philosophy, poetry — always with a bookmark nearby.</p>
+    </div>
+    <div class="about-card">
+      <div class="about-card-icon">🏆</div>
+      <h3>Sports Spirit</h3>
+      <p>Competition, discipline, and the joy of pushing limits.</p>
+    </div>
+    <div class="about-card">
+      <div class="about-card-icon">✍️</div>
+      <h3>Poet at Heart</h3>
+      <p>Turning feelings into verses, silence into song.</p>
+    </div>
+    <div class="about-card">
+      <div class="about-card-icon">🤖</div>
+      <h3>AI Explorer</h3>
+      <p>Learning the language of machines, one concept at a time.</p>
+    </div>
+    <div class="about-card about-card-wide">
+      <div class="about-card-icon">🔭</div>
+      <h3>New Perspectives</h3>
+      <p>AI isn't just technology — it's a new lens to see the world, question assumptions, and reimagine what's possible. That's what excites Prini most.</p>
+    </div>
+  </div>
+</section>
+
+<!-- INTERESTS -->
+<section class="interests" id="interests">
+  <p class="section-label">What drives me</p>
+  <h2 class="section-title">Four worlds,<br>one soul</h2>
+  <div class="interests-grid">
+    <div class="interest-item" data-num="01">
+      <div class="interest-accent" style="background: var(--rust);"></div>
+      <h3>Reading</h3>
+      <p>Books are portals. Whether it's literary fiction that aches with truth, philosophy that upends certainty, or poetry that lands like a punch to the chest — reading is how Prini breathes. Each book leaves a fingerprint on the way she sees.</p>
+    </div>
+    <div class="interest-item" data-num="02">
+      <div class="interest-accent" style="background: var(--sage);"></div>
+      <h3>Creative Sports</h3>
+      <p>Sport is not just competition — it is conversation between mind and body. There's a creative dimension to every play, every sprint, every strategy. Prini finds in sport a kind of moving meditation, where discipline meets pure joy.</p>
+    </div>
+    <div class="interest-item" data-num="03">
+      <div class="interest-accent" style="background: var(--slate);"></div>
+      <h3>Writing Poetry</h3>
+      <p>Poetry is the art of saying what prose cannot. In poems, Prini distills experiences — grief, wonder, joy, confusion — into language that feels both intimate and universal. Each verse is a small act of courage and honesty.</p>
+    </div>
+    <div class="interest-item" data-num="04" style="grid-column: 1 / -1; border-top-color: var(--gold);">
+      <div class="interest-accent" style="background: var(--gold);"></div>
+      <h3>Learning AI & Seeing Differently</h3>
+      <p>Right now, the most exciting chapter: Prini is learning artificial intelligence not to build products, but to understand thought itself. How does a machine learn? What does creativity mean in a world of algorithms? These questions are reshaping how she reads, writes, competes, and lives.</p>
+    </div>
+  </div>
+</section>
+
+<!-- POEM -->
+<section class="poem-section" id="poems">
+  <div class="poem-card">
+    <p class="poem-title">A poem by Prini</p>
+    <div class="poem-body">
+      <p>Between the lines of borrowed light,</p>
+      <p>I find the words I meant to say —</p>
+      <p class="stanza-break">a page turned gently in the night,</p>
+      <p>a world that didn't ask to stay.</p>
+      <p>&nbsp;</p>
+      <p>I run, and in the running feel</p>
+      <p>the mind go quiet, breath by breath.</p>
+      <p class="stanza-break">Some truths are only made to heal</p>
+      <p>in motion, never left to rest.</p>
+      <p>&nbsp;</p>
+      <p>Now circuits hum where forests grew —</p>
+      <p>I press my ear against the glass.</p>
+      <p>Perhaps the future always knew</p>
+      <p>that wonder was the first-year class.</p>
+    </div>
+    <p class="poem-author">— Prini</p>
+  </div>
+  <div class="poem-text">
+    <p class="section-label">Writing</p>
+    <h2>Words as a way of knowing</h2>
+    <p>Poetry is where Prini's worlds collide — the books she's absorbed, the fields she's run across, and the strange new terrain of artificial minds. Each poem is an attempt at integration: making sense of experience through rhythm and image.</p>
+    <p>There is something ancient about writing verse, and something startlingly modern about thinking through what language means when machines begin to speak it too. That tension lives in Prini's work.</p>
+    <a href="#contact" class="btn-primary" style="text-decoration: none; display: inline-block; margin-top: 1.5rem;">Get in touch</a>
+  </div>
+</section>
+
+<!-- AI SECTION -->
+<section class="ai-section" id="ai">
+  <p class="section-label">The new frontier</p>
+  <div class="ai-grid">
+    <div>
+      <p class="ai-lead">"I came to AI as a reader and a poet — and that changes everything about how I understand it."</p>
+      <p class="ai-body">
+        Prini's approach to artificial intelligence is shaped by the humanities. She brings to it a reader's patience, a poet's sensitivity to language, and an athlete's appreciation for systems, training, and iteration. The questions that animate her aren't only technical: <em>What does it mean to create? Can a machine understand metaphor? What is lost, and what is gained?</em>
+      </p>
+      <p class="ai-body" style="margin-top: 1rem;">
+        Learning AI has become a practice of seeing — recognising patterns in data that mirror patterns in prose, understanding that every model is, in some sense, a reader too. This journey is just beginning, and that's exactly what makes it thrilling.
+      </p>
+    </div>
+    <div class="ai-sidebar">
+      <h4>Currently exploring</h4>
+      <ul>
+        <li>Machine learning fundamentals & intuition</li>
+        <li>Natural language processing & meaning</li>
+        <li>AI ethics, creativity, and authorship</li>
+        <li>How models "read" and generate text</li>
+        <li>The philosophy of artificial minds</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <p class="section-label">Let's connect</p>
+  <h2>Let's share a <em>world</em></h2>
+  <p>If you love books, write poems, chase something on a field, or wonder about the future — Prini would love to hear from you.</p>
+  <div class="contact-links">
+    <a href="mailto:hello@prini.me" class="contact-link">✉ Email</a>
+    <a href="#" class="contact-link">🐦 Twitter</a>
+    <a href="#" class="contact-link">💼 LinkedIn</a>
+    <a href="#" class="contact-link">📝 Substack</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span>© 2025 Prini — All rights reserved</span>
+  <span>Reader · Poet · Athlete · AI Explorer</span>
+</footer>
+
+</body>
+</html>
